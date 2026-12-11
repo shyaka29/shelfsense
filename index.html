@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#155e52">
+    <meta name="description" content="A private, offline-first household inventory and expiry tracker.">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="stylesheet" href="styles.css">
+    <title>ShelfSense — household inventory</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#main" aria-label="ShelfSense home">ShelfSense<span aria-hidden="true">.</span></a>
+      <div class="privacy-note">Your inventory stays in this browser</div>
+    </header>
+    <main id="main" class="layout">
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">Less forgotten food</p>
+        <h1 id="page-title">Know what’s on your shelf.</h1>
+        <p>Add items as you unpack them. ShelfSense works offline and stores your list on this device.</p>
+      </section>
+
+      <section class="summary" aria-label="Inventory summary">
+        <article><span id="total-count">0</span><small>items tracked</small></article>
+        <article class="soon"><span id="soon-count">0</span><small>use soon</small></article>
+        <article class="expired"><span id="expired-count">0</span><small>past date</small></article>
+      </section>
+
+      <div class="columns">
+        <section class="panel form-panel" aria-labelledby="add-heading">
+          <h2 id="add-heading">Add an item</h2>
+          <form id="item-form">
+            <label for="name">Item name <span aria-hidden="true">*</span></label>
+            <input id="name" name="name" maxlength="80" required autocomplete="off" placeholder="e.g. Oat milk">
+            <div class="form-row">
+              <div>
+                <label for="quantity">Quantity</label>
+                <input id="quantity" name="quantity" type="number" min="0.01" step="any" value="1">
+              </div>
+              <div>
+                <label for="unit">Unit</label>
+                <input id="unit" name="unit" maxlength="20" value="item" placeholder="items, g, ml…">
+              </div>
+            </div>
+            <label for="category">Category</label>
+            <select id="category" name="category">
+              <option>Food</option><option>Household</option><option>Other</option>
+            </select>
+            <label for="expires">Best-before date</label>
+            <input id="expires" name="expires" type="date">
+            <button class="primary" type="submit">Add to shelf</button>
+          </form>
+        </section>
+
+        <section class="panel inventory-panel" aria-labelledby="inventory-heading">
+          <div class="inventory-header">
+            <div><h2 id="inventory-heading">Your inventory</h2><p id="result-count" class="muted">No items yet</p></div>
+            <div class="data-actions">
+              <button id="export-button" class="quiet" type="button">Export</button>
+              <label class="quiet import-label" for="import-file">Import</label>
+              <input id="import-file" class="visually-hidden" type="file" accept="application/json,.json">
+            </div>
+          </div>
+          <div class="filters">
+            <label class="visually-hidden" for="search">Search inventory</label>
+            <input id="search" type="search" placeholder="Search items…">
+            <label class="visually-hidden" for="status-filter">Filter inventory status</label>
+            <select id="status-filter">
+              <option value="all">All items</option><option value="soon">Use soon</option><option value="expired">Past date</option><option value="fresh">In date</option><option value="no-date">No date</option>
+            </select>
+          </div>
+          <p id="message" class="message" role="status" aria-live="polite"></p>
+          <ul id="item-list" class="item-list" aria-label="Inventory items"></ul>
+          <div id="empty-state" class="empty-state"><span aria-hidden="true">✳</span><p>Your shelf is clear. Add an item to get started.</p></div>
+        </section>
+      </div>
+      <footer><span>Made for calmer kitchens.</span><button id="clear-button" class="danger-link" type="button">Clear all data</button></footer>
+    </main>
+    <script src="app.js" defer></script>
+  </body>
+</html>

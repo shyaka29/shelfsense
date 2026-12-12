@@ -7,6 +7,7 @@
   const message = document.querySelector("#message");
   const search = document.querySelector("#search");
   const filter = document.querySelector("#status-filter");
+  const { isItem, dayDistance, status } = window.ShelfSenseCore;
   let items = readItems();
 
   function readItems() {
@@ -16,13 +17,6 @@
     } catch {
       return [];
     }
-  }
-
-  function isItem(value) {
-    const validDate = value?.expires === "" || (typeof value?.expires === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.expires) && !Number.isNaN(new Date(`${value.expires}T00:00:00`).getTime()));
-    return value && typeof value.id === "string" && value.id.length > 0 && typeof value.name === "string" && value.name.trim().length > 0 &&
-      typeof value.quantity === "number" && Number.isFinite(value.quantity) && value.quantity > 0 && typeof value.unit === "string" &&
-      typeof value.category === "string" && validDate;
   }
 
   function persist(nextItems = items) {
@@ -39,22 +33,6 @@
   function announce(text, isError = false) {
     message.textContent = text;
     message.classList.toggle("error", isError);
-  }
-
-  function dayDistance(dateString) {
-    if (!dateString) return null;
-    const today = new Date();
-    const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
-    const date = new Date(`${dateString}T00:00:00`);
-    return Math.round((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - todayUtc) / 86400000);
-  }
-
-  function status(item) {
-    const days = dayDistance(item.expires);
-    if (days === null) return "no-date";
-    if (days < 0) return "expired";
-    if (days <= soonWindowDays) return "soon";
-    return "fresh";
   }
 
   function dateLabel(item) {
@@ -206,6 +184,13 @@
       render();
       announce("All local inventory data was cleared.");
     }
+  });
+
+  window.addEventListener("storage", (event) => {
+    if (event.key !== STORAGE_KEY) return;
+    items = readItems();
+    render();
+    announce("Inventory updated in another tab.");
   });
 
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
